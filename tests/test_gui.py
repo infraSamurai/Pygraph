@@ -38,7 +38,8 @@ def window(qapp):
 
 
 def _label_to_window_pos(win: MyWindow, x: int, y: int) -> QPoint:
-    return win.label.mapTo(win, QPoint(x, y))
+    top_left = win.label.contentsRect().topLeft()
+    return win.label.mapTo(win, QPoint(x + top_left.x(), y + top_left.y()))
 
 
 def _click_canvas(win: MyWindow, x: int, y: int) -> None:
@@ -74,11 +75,31 @@ def test_ui_resolution_and_initial_canvas(window):
 
     pix = window.label.pixmap()
     assert pix is not None
-    assert pix.width() == window.label.width()
-    assert pix.height() == window.label.height()
+    contents = window.label.contentsRect()
+    assert pix.width() == contents.width()
+    assert pix.height() == contents.height()
     # Explicitly white-filled background, never uninitialized pixel memory
     img = pix.toImage()
     assert img.pixelColor(5, 5) == QColor(Qt.white)
+
+
+def test_no_resize_feedback_loop_on_window_or_toolbar(window, qapp):
+    """Ensure setPixmap() inside redraw_canvas()/resizeEvent() never expands window or toolbar."""
+    window.resize(1200, 800)
+    for _ in range(5):
+        qapp.processEvents()
+
+    initial_win_size = (window.width(), window.height())
+    initial_label_size = (window.label.width(), window.label.height())
+    initial_btn_size = (window.maxMatch.width(), window.maxMatch.height())
+
+    for _ in range(25):
+        window.redraw_canvas()
+        qapp.processEvents()
+
+    assert (window.width(), window.height()) == initial_win_size
+    assert (window.label.width(), window.label.height()) == initial_label_size
+    assert (window.maxMatch.width(), window.maxMatch.height()) == initial_btn_size
 
 
 def test_add_nodes_edges_vertical_horizontal_and_no_selfloops(window):

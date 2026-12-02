@@ -98,8 +98,11 @@ class MyWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self._press_pos: Optional[Tuple[int, int]] = None
         self._moving_node_id: Optional[int] = None
 
-        # Ensure top-left pixmap alignment so label local coords == pixmap coords.
+        # Ensure top-left pixmap alignment and prevent setPixmap() from driving layout growth.
         self.label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        self.label.setSizePolicy(
+            QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Ignored
+        )
 
         # Menu actions
         self.actionNew.triggered.connect(self.blankscreen)
@@ -392,11 +395,12 @@ class MyWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.statusbar.showMessage("Ready — choose a tool to draw or edit a graph")
 
     def _canvas_pos(self, ev: QtGui.QMouseEvent) -> Optional[Tuple[int, int]]:
-        """Map a main-window mouse event into ``self.label`` local coordinates."""
+        """Map a main-window mouse event into ``self.label`` contents coordinates."""
         pt = self.label.mapFrom(self, ev.pos())
-        if not self.label.rect().contains(pt):
+        contents = self.label.contentsRect()
+        if not contents.contains(pt):
             return None
-        return (pt.x(), pt.y())
+        return (pt.x() - contents.left(), pt.y() - contents.top())
 
     def mousePressEvent(self, ev: QtGui.QMouseEvent):
         if ev.button() != Qt.LeftButton:
@@ -520,9 +524,10 @@ class MyWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         self.redraw_canvas()
 
     def redraw_canvas(self):
-        """Render edges and nodes onto a clean white pixmap sized to ``self.label``."""
-        width = max(self.label.width(), 1)
-        height = max(self.label.height(), 1)
+        """Render edges and nodes onto a clean white pixmap sized to ``self.label.contentsRect()``."""
+        contents = self.label.contentsRect()
+        width = max(contents.width(), 1)
+        height = max(contents.height(), 1)
         canvas = QtGui.QPixmap(width, height)
         canvas.fill(Qt.white)
 
