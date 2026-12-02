@@ -1,29 +1,40 @@
-# GraphProj1
+# Pygraph
 
-*This project aims at visualizing the graphs which includes adding, deleting and moving the edges and vertices. The project also deals with the operations on the graphs regarding NP-Complete and a NP-Hard problem. The code of the program is basically made in python.*
+An interactive desktop graph editor and exact solver for graph optimization problems built with Python, PyQt5, and NetworkX.
 
-## Requirements 
+## Features
+- **Interactive Graph Editing**: Add, move, delete, and color vertices and edges; save and load graphs (`.txt`).
+- **Exact Graph Algorithms**:
+  - **Maximum Matching** (Edmonds' Blossom algorithm)
+  - **Maximum Clique** (exact Bron–Kerbosch)
+  - **Maximum Independent Set** (exact via complement clique)
+  - **Minimum Vertex Cover** (exact via Gallai's identity)
+
+## Requirements
+- Python >= 3.8
 - PyQt5
-- Pyqt5 tool
-- Python >=3.6
 - NetworkX
 
+### Installing Dependencies
+```bash
+pip3 install PyQt5 networkx
+```
 
-### Downloading PyQt5, PyQt5 tools and NetworkX
- > pip3 install PyQt5
- 
- > pip3 install networkx
+## Running the Application
 
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/infraSamurai/Pygraph.git
+   cd Pygraph
+   ```
 
+2. Run the application directly with Python (from either the repository root or `Backend/`):
+   ```bash
+   python3 Backend/BackendFile.py
+   ```
+   Or open and execute `Backend/BackendFile.ipynb` in Jupyter Notebook.
 
-### First, clone the repository to your system.
-
-> git clone https://github.com/CircleJerkHug/PyGraph
-
-### Then, you can execute the file named Backend.ipnyb using Jupyter Notebook directly or you can run thorugh PyCharm.
-
-*If you want to run it through python then convert the .ipnyb to .py and then execute the program in python3.*
-
-> python3 Backend.py
-
-
+## Running Tests
+```bash
+pytest
+```
